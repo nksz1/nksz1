@@ -344,20 +344,17 @@ function generate(theme) {
   const [bg, border, ink, sub, accent, pale, white] = themes[theme];
   const save = (name, s) =>
     fs.writeFileSync("profile/cards/" + name + "-" + theme + ".svg", s);
-  const panel = (w, h, s) =>
-    wrap(
-      w,
-      h,
-      rect(
-        1,
-        1,
-        w - 2,
-        h - 2,
-        bg,
-        21,
-        'stroke="' + border + '" stroke-width="2"',
-      ) + s,
+  const panelFrame = (w, h) =>
+    rect(
+      1,
+      1,
+      w - 2,
+      h - 2,
+      bg,
+      21,
+      'stroke="' + border + '" stroke-width="2"',
     );
+  const panel = (w, h, s) => wrap(w, h, panelFrame(w, h) + s);
   const t = (x, y, str, size = 23, color = ink, bold = 600, align = "") =>
     label(x, y, escape(str), size, color, bold, sans, align);
   const icon = (name, x, y, k) =>
@@ -469,40 +466,60 @@ function generate(theme) {
           .join(""),
       )
       .join("");
-  config.projects.forEach(({ name, category, sprite: key, body, tools }, i) => {
-    let x = 28;
-    const tags = tools
-      .map((tag) => {
-        const width = tag.length * 10.8 + 30;
-        const s =
-          rect(x, 199, width, 37, pale, 10) +
-          t(x + width / 2, 224, tag, 20, accent, 650, mid);
-        x += width + 10;
-        return s;
-      })
-      .join("");
-    save(
-      "project-" + i,
-      panel(
-        530,
-        260,
+  const projectWidth = 530;
+  const projectHeight = 260;
+  const projectCards = config.projects.map(
+    ({ name, category, sprite: key, body, tools }, i) => {
+      let x = 28;
+      const tags = tools
+        .map((tag) => {
+          const width = tag.length * 10.8 + 30;
+          const s =
+            rect(x, 199, width, 37, pale, 10) +
+            t(x + width / 2, 224, tag, 20, accent, 650, mid);
+          x += width + 10;
+          return s;
+        })
+        .join("");
+      return (
+        panelFrame(projectWidth, projectHeight) +
         g(29, 29, anim(sprite(key), i * 0.17)) +
-          t(102, 50, name, 32, ink, 700) +
-          t(103, 77, category, 21, accent, 600) +
-          g(
-            480,
-            30,
-            line("M4 12V7a7 7 0 0 1 14 0v5", sub, 2.75) +
-              rect(0, 11, 22, 17, sub, 4) +
-              circle(11, 19, 2.3, bg),
-          ) +
-          body
-            .map((str, j) => t(29, 114 + 32 * j, str, 24, sub, 450))
-            .join("") +
-          tags,
+        t(102, 50, name, 32, ink, 700) +
+        t(103, 77, category, 21, accent, 600) +
+        g(
+          480,
+          30,
+          line("M4 12V7a7 7 0 0 1 14 0v5", sub, 2.75) +
+            rect(0, 11, 22, 17, sub, 4) +
+            circle(11, 19, 2.3, bg),
+        ) +
+        body.map((str, j) => t(29, 114 + 32 * j, str, 24, sub, 450)).join("") +
+        tags
+      );
+    },
+  );
+  for (let start = 0; start < projectCards.length; start += 2) {
+    const row = Math.floor(start / 2);
+    const first = projectCards[start];
+    const second = projectCards[start + 1] ?? "";
+    const gap = 20;
+    save(
+      "project-row-" + row,
+      wrap(
+        2 * projectWidth + gap,
+        projectHeight,
+        first + g(projectWidth + gap, 0, second),
       ),
     );
-  });
+    save(
+      "project-row-" + row + "-stacked",
+      wrap(
+        projectWidth,
+        second ? 2 * projectHeight + gap : projectHeight,
+        first + g(0, projectHeight + gap, second),
+      ),
+    );
+  }
   const footer =
     label(32, 47, "$ git push origin main", 23, ink, 700, mono) +
     range(20, (i) =>
@@ -686,26 +703,38 @@ function generate(theme) {
 }
 fs.mkdirSync("profile/cards", { recursive: true });
 for (const theme of Object.keys(themes)) generate(theme);
-const pic = (id, alt, width = "100%") => {
+const pic = (id, alt, width = "100%", stacked = false) => {
   const url = "profile/cards/" + id + "-";
-  return `<picture><source media="(prefers-color-scheme: dark)" srcset="${url}dark.svg"><img src="${url}light.svg" width="${width}" alt="${escape(alt)}"></picture>`;
+  const narrowSources = stacked
+    ? `<source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="${url}stacked-dark.svg"><source media="(max-width: 600px)" srcset="${url}stacked-light.svg">`
+    : "";
+  return `<picture>${narrowSources}<source media="(prefers-color-scheme: dark)" srcset="${url}dark.svg"><img src="${url}light.svg" width="${width}" alt="${escape(alt)}"></picture>`;
 };
 const link = (to, image) =>
   '<a href="https://github.com/' + config.login + to + '">' + image + "</a>";
 const pair = (a, b) => '<p align="center">' + a + " " + b + "</p>";
-const projectPics = config.projects.map(({ name, body, tools }, i) =>
-  pic(
-    "project-" + i,
-    name + " (private) · " + body.join(" ") + " · " + tools.join(", "),
-    "49%",
-  ),
-);
+const projectRows = [];
+for (let start = 0; start < config.projects.length; start += 2) {
+  const descriptions = config.projects
+    .slice(start, start + 2)
+    .map(
+      ({ name, body, tools }) =>
+        name + " (private) · " + body.join(" ") + " · " + tools.join(", "),
+    );
+  projectRows.push(
+    pic(
+      "project-row-" + Math.floor(start / 2),
+      descriptions.join(" | "),
+      "100%",
+      true,
+    ),
+  );
+}
 const parts = [
   pic("sky", "NKS · @" + config.login),
   config.bio,
   "### Featured projects",
-  pair(projectPics[0], projectPics[1]),
-  pair(projectPics[2], projectPics[3]),
+  ...projectRows,
   "### Tech stack",
   pic("tools", Object.keys(config.tools).join(" · ")),
   link(
