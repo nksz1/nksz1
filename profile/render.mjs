@@ -263,12 +263,27 @@ function sky(dark) {
     "M-95 180v-12h19v-16h27v-12h23v9h19v10h190v-16h20v-14h34v11h14v16h21v12h21v12h-30v9h-44v10H-12v-10h-48v-10Z",
     "white",
   );
-  s += g(724, 57, move(island + kitty + move(eyes, "blink"), "float"));
+  const musicNote = (x, y, color, delay) =>
+    g(
+      x,
+      y,
+      move(
+        rect(0, 13, 12, 8, color, 2) +
+          rect(8, 0, 4, 17, color, 1) +
+          rect(11, 0, 9, 4, color, 1) +
+          rect(16, 3, 4, 4, color, 1),
+        "note",
+        delay,
+      ),
+    );
+  const notes =
+    musicNote(205, 71, "#ffffff", -0.3) +
+    musicNote(227, 100, dark ? "#c5eaff" : "#155786", 0.8);
+  s += g(724, 57, move(island + kitty + move(eyes, "blink") + notes, "float"));
   for (let [x, y, a] of [
     [73, 160, 1.1],
     [549, 206, 1.4],
     [638, 91, 1.6],
-    [941, 125, 1.3],
     [905, 49, 0.9],
     [712, 148, 0.66],
     [1002, 180, 0.65],
@@ -303,7 +318,17 @@ function sky(dark) {
     }))
       s = s.replaceAll(a, b);
   }
-  return wrap(1080, 340, s, defs);
+  const musicStyles = `<style>
+@keyframes music-note {
+  0%, 72%, 100% { opacity: 0; transform: translate(0, 5px) }
+  12% { opacity: 1 }
+  42% { opacity: .84 }
+  68% { opacity: 0; transform: translate(13px, -23px) }
+}
+.note { opacity: 0; animation: music-note 4.8s ease-out infinite }
+@media(prefers-reduced-motion:reduce){.note{animation:none!important}}
+</style>`;
+  return wrap(1080, 340, s, defs + musicStyles);
 }
 
 function wrap(w, h, body, defs = "") {
