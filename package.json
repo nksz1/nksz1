@@ -1,0 +1,12 @@
+{
+  "name": "nks-pixel-sky",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node profile/render.mjs",
+    "refresh": "node profile/fetch.mjs && npm run build"
+  },
+  "dependencies": {
+    "simple-icons": "16.41.0"
+  }
+}

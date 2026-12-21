@@ -1,0 +1,64 @@
+{
+  "login": "nksz1",
+  "bio": "AI-assisted developer building Discord bots, backend systems, and automation tools. Exploring AI agents, web applications, and automated workflows.",
+  "tools": {
+    "TypeScript": "siTypescript",
+    "JavaScript": "siJavascript",
+    "Python": "siPython",
+    "Node.js": "siNodedotjs",
+    "React": "siReact",
+    "Next.js": "siNextdotjs",
+    "FastAPI": "siFastapi",
+    "SQLite": "siSqlite",
+    "PostgreSQL": "siPostgresql",
+    "Redis": "siRedis",
+    "Docker": "siDocker",
+    "discord.js": "siDiscorddotjs"
+  },
+  "projects": [
+    {
+      "name": "NekoBot",
+      "category": "Discord bot",
+      "sprite": "cat",
+      "body": [
+        "Members earn XP, play minigames",
+        "and climb the leaderboard. Admins",
+        "manage the shop from a dashboard."
+      ],
+      "tools": ["Node.js", "discord.js", "SQLite"]
+    },
+    {
+      "name": "Nitro Bot",
+      "category": "Commerce",
+      "sprite": "shop",
+      "body": [
+        "Each Discord server runs its own",
+        "shop. The bot matches payments to",
+        "orders and delivers keys by DM."
+      ],
+      "tools": ["TypeScript", "Fastify", "Discord"]
+    },
+    {
+      "name": "Nightfall",
+      "category": "Multiplayer game",
+      "sprite": "moon",
+      "body": [
+        "Play Werewolf in Discord. The bot",
+        "assigns secret roles, runs the night",
+        "phase and counts votes at dawn."
+      ],
+      "tools": ["JavaScript", "Node.js", "Discord"]
+    },
+    {
+      "name": "Vidtin",
+      "category": "Video automation",
+      "sprite": "video",
+      "body": [
+        "Turns AI news into short videos with",
+        "Vietnamese narration, animated",
+        "graphics and a vertical layout."
+      ],
+      "tools": ["JavaScript", "GSAP", "FFmpeg"]
+    }
+  ]
+}

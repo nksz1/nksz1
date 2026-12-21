@@ -1,0 +1,31 @@
+query PixelSky($login: String!) {
+  user(login: $login) {
+    repositories(
+      first: 100
+      privacy: PUBLIC
+      ownerAffiliations: [OWNER]
+      isFork: false
+      orderBy: { field: PUSHED_AT, direction: DESC }
+    ) {
+      nodes {
+        name
+        stargazerCount
+      }
+    }
+    contributionsCollection {
+      totalCommitContributions
+      totalPullRequestContributions
+      totalIssueContributions
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            date
+            weekday
+            contributionCount
+          }
+        }
+      }
+    }
+  }
+}
